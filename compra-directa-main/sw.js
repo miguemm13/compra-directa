@@ -1,5 +1,6 @@
-const CACHE_NAME = 'compra-directa-multimodo-v5'; 
-const ASSETS_TO_CACHE = [
+const NOMBRE_CACHE = 'compra-directa-multimodo-es-v1'; 
+// Lista de todos los archivos críticos que necesitamos para que la app funcione sin internet
+const ARCHIVOS_A_CACHEAR = [
     './',
     './index.html',
     './js/main.js',
@@ -13,42 +14,52 @@ const ASSETS_TO_CACHE = [
     'https://cdn.tailwindcss.com'
 ];
 
-self.addEventListener('install', event => {
-    event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(ASSETS_TO_CACHE))
-            .then(() => self.skipWaiting())
+// Evento de Instalación: Se ejecuta la primera vez que se visita la página
+self.addEventListener('install', evento => {
+    evento.waitUntil(
+        caches.open(NOMBRE_CACHE)
+            .then(cache => cache.addAll(ARCHIVOS_A_CACHEAR))
+            .then(() => self.skipWaiting()) // Fuerza a que este Service Worker se active inmediatamente
     );
 });
 
-self.addEventListener('activate', event => {
-    event.waitUntil(
-        caches.keys().then(keys => {
-            return Promise.all(keys.map(key => {
-                if (key !== CACHE_NAME) {
-                    return caches.delete(key);
+// Evento de Activación: Limpia cachés viejas si cambiamos el NOMBRE_CACHE
+self.addEventListener('activate', evento => {
+    evento.waitUntil(
+        caches.keys().then(claves => {
+            return Promise.all(claves.map(clave => {
+                if (clave !== NOMBRE_CACHE) {
+                    return caches.delete(clave);
                 }
             }));
-        }).then(() => self.clients.claim())
+        }).then(() => self.clients.claim()) // Toma el control de la página de inmediato
     );
 });
 
-self.addEventListener('fetch', event => {
-    if (event.request.url.includes('fakestoreapi.com/products') && !event.request.url.includes('.jpg') && !event.request.url.includes('.png')) {
+// Evento Fetch (Intercepción): Atrapa todas las peticiones que hace el navegador
+self.addEventListener('fetch', evento => {
+    // Si la petición es de la FakeStore y NO es una imagen, no hacemos nada 
+    // porque ya descargamos el JSON en poblarDatosCatalogo() y está en LocalStorage.
+    if (evento.request.url.includes('fakestoreapi.com/products') && !evento.request.url.includes('.jpg') && !evento.request.url.includes('.png')) {
         return; 
     }
 
-    event.respondWith(
-        caches.match(event.request).then(cachedResponse => {
-            if (cachedResponse) return cachedResponse;
-            return fetch(event.request).then(networkResponse => {
-                if (event.request.url.includes('fakestoreapi.com')) {
-                    return caches.open(CACHE_NAME).then(cache => {
-                        cache.put(event.request, networkResponse.clone());
-                        return networkResponse;
+    // Estrategia Cache First (Primero la caché, luego la red)
+    evento.respondWith(
+        caches.match(evento.request).then(respuestaCache => {
+            // Si el archivo ya está en nuestra caché, devuélvelo sin gastar internet
+            if (respuestaCache) return respuestaCache;
+            
+            // Si no está, ve a internet a buscarlo
+            return fetch(evento.request).then(respuestaRed => {
+                // Si la imagen viene de fakestoreapi, guárdala en caché para el futuro
+                if (evento.request.url.includes('fakestoreapi.com')) {
+                    return caches.open(NOMBRE_CACHE).then(cache => {
+                        cache.put(evento.request, respuestaRed.clone());
+                        return respuestaRed;
                     });
                 }
-                return networkResponse;
+                return respuestaRed;
             });
         })
     );

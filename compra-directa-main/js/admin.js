@@ -1,137 +1,176 @@
-import { getLocalOrders, getLocalProducts, getLocalUsers, saveLocalOrders, saveLocalProducts } from './storage.js';
+import { obtenerPedidosLocales, obtenerProductosLocales, obtenerUsuariosLocales, guardarPedidosLocales, guardarProductosLocales } from './storage.js';
 
-export function switchAdminTab(tabId) {
+/**
+ * Cambia la pestaña activa dentro del panel de administración.
+ * @param {string} idPestana - 'dashboard', 'crud' o 'ventas'.
+ */
+export function cambiarPestanaAdmin(idPestana) {
+    // Ocultar todas las pestañas primero
     document.querySelectorAll('.admin-tab').forEach(t => t.classList.add('hidden'));
-    document.getElementById(`admin-tab-${tabId}`).classList.remove('hidden');
+    document.getElementById(`admin-tab-${idPestana}`).classList.remove('hidden');
     
-    // Update tab styles
-    document.querySelectorAll('[id^="tab-btn-"]').forEach(btn => {
+    // Actualizar los estilos de los botones del menú de pestañas
+    document.querySelectorAll('[id^="btn-pestana-"]').forEach(btn => {
         btn.classList.remove('border-primary', 'text-primary');
         btn.classList.add('text-slate-400');
     });
     
-    const activeBtn = document.getElementById(`tab-btn-${tabId}`);
-    if(activeBtn) {
-        activeBtn.classList.add('border-primary', 'text-primary');
-        activeBtn.classList.remove('text-slate-400');
+    const btnActivo = document.getElementById(`btn-pestana-${idPestana}`);
+    if(btnActivo) {
+        btnActivo.classList.add('border-primary', 'text-primary');
+        btnActivo.classList.remove('text-slate-400');
     }
     
-    if (tabId === 'crud') renderAdminTable();
-    if (tabId === 'sales') renderAdminSales();
-    if (tabId === 'dashboard') {
-        const orders = getLocalOrders();
-        const products = getLocalProducts();
+    // Si entramos a cierta pestaña, mandar a renderizar su contenido
+    if (idPestana === 'crud') renderizarTablaAdmin();
+    if (idPestana === 'ventas') renderizarVentasAdmin();
+    if (idPestana === 'dashboard') {
+        const pedidos = obtenerPedidosLocales();
+        const productos = obtenerProductosLocales();
 
-        document.getElementById('metric-earnings').textContent = `$${orders.reduce((acc, o) => acc + o.total, 0).toFixed(2)}`;
-        document.getElementById('metric-users-reg').textContent = getLocalUsers().length;
-        document.getElementById('metric-users-act').textContent = localStorage.getItem('cd_active_counter') || '0';
+        // Total de ingresos (suma total de todos los pedidos históricos)
+        document.getElementById('metrica-ingresos').textContent = `$${pedidos.reduce((acumulado, p) => acumulado + p.total, 0).toFixed(2)}`;
+        
+        // Cantidad de usuarios en la plataforma
+        document.getElementById('metrica-usuarios-reg').textContent = obtenerUsuariosLocales().length;
+        document.getElementById('metrica-usuarios-act').textContent = localStorage.getItem('cd_contador_activos') || '0';
 
-        const topThree = [...products].sort((a,b) => b.salesCount - a.salesCount).slice(0,3);
-        document.getElementById('top-products-list').innerHTML = topThree.map((p, idx) => `
+        // Top 3 productos más vendidos
+        const topTres = [...productos].sort((a,b) => b.cantidadVentas - a.cantidadVentas).slice(0,3);
+        document.getElementById('lista-top-productos').innerHTML = topTres.map((p, indice) => `
             <div class="flex justify-between items-center py-3 border-b border-slate-100 dark:border-darkBorder last:border-0 text-xs">
-                <span class="font-medium text-slate-800 dark:text-slate-200">${idx+1}. ${p.title}</span>
-                <span class="text-primary font-semibold tracking-wider">${p.salesCount} ventas</span>
+                <span class="font-medium text-slate-800 dark:text-slate-200">${indice+1}. ${p.titulo}</span>
+                <span class="text-primary font-semibold tracking-wider">${p.cantidadVentas} ventas</span>
             </div>
         `).join('');
     }
 }
 
-export function renderAdminTable() {
-    const tbody = document.getElementById('admin-table-body');
+/**
+ * Renderiza la tabla del CRUD (Catálogo gestionado por el admin).
+ */
+export function renderizarTablaAdmin() {
+    const tbody = document.getElementById('cuerpo-tabla-admin');
     if (!tbody) return;
-    tbody.innerHTML = getLocalProducts().map(p => `
+    
+    // Construye cada fila de la tabla para todos los productos
+    tbody.innerHTML = obtenerProductosLocales().map(p => `
         <tr class="hover:bg-slate-50 dark:hover:bg-darkHover transition-colors border-b border-slate-100 dark:border-darkBorder">
-            <td class="p-3"><img src="${p.image}" class="w-8 h-8 object-contain"></td>
-            <td class="p-3 truncate max-w-[140px] text-slate-800 dark:text-slate-200 font-medium">${p.title}</td>
-            <td class="p-3 font-semibold text-primary">$${p.price.toFixed(2)}</td>
+            <td class="p-3"><img src="${p.imagen}" class="w-8 h-8 object-contain"></td>
+            <td class="p-3 truncate max-w-[140px] text-slate-800 dark:text-slate-200 font-medium">${p.titulo}</td>
+            <td class="p-3 font-semibold text-primary">$${p.precio.toFixed(2)}</td>
             <td class="p-3 text-right space-x-3">
-                <button onclick="window.cd.loadEditCrud(${p.id})" class="text-slate-400 hover:text-primary transition-colors cursor-pointer text-xs font-semibold uppercase tracking-wider">Editar</button>
-                <button onclick="window.cd.deleteCrud(${p.id})" class="text-slate-400 hover:text-red-500 transition-colors cursor-pointer text-xs font-semibold uppercase tracking-wider">Borrar</button>
+                <button onclick="window.cd.cargarParaEditar(${p.id})" class="text-slate-400 hover:text-primary transition-colors cursor-pointer text-xs font-semibold uppercase tracking-wider">Editar</button>
+                <button onclick="window.cd.eliminarProducto(${p.id})" class="text-slate-400 hover:text-red-500 transition-colors cursor-pointer text-xs font-semibold uppercase tracking-wider">Borrar</button>
             </td>
         </tr>
     `).join('');
 }
 
-export function renderAdminSales() {
-    const tbody = document.getElementById('admin-sales-body');
+/**
+ * Renderiza la tabla de historial de ventas en el panel Admin.
+ */
+export function renderizarVentasAdmin() {
+    const tbody = document.getElementById('cuerpo-ventas-admin');
     if (!tbody) return;
-    const orders = getLocalOrders();
+    const pedidos = obtenerPedidosLocales();
 
-    if (orders.length === 0) {
+    if (pedidos.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="text-center text-slate-400 text-sm py-8 italic">No hay ventas registradas.</td></tr>`;
         return;
     }
 
-    tbody.innerHTML = orders.map((o, idx) => `
+    // El Select nos permite actualizar el estado en tiempo real (Pendiente, Enviado, Entregado)
+    tbody.innerHTML = pedidos.map((p, indice) => `
         <tr class="hover:bg-slate-50 dark:hover:bg-darkHover transition-colors border-b border-slate-100 dark:border-darkBorder">
-            <td class="p-3 font-mono text-xs text-slate-500">${o.id}</td>
-            <td class="p-3 text-sm text-slate-800 dark:text-slate-200 font-medium">${o.client}</td>
-            <td class="p-3 font-semibold text-primary text-sm">$${o.total.toFixed(2)}</td>
-            <td class="p-3 text-slate-400 text-xs">${o.date}</td>
+            <td class="p-3 font-mono text-xs text-slate-500">${p.id}</td>
+            <td class="p-3 text-sm text-slate-800 dark:text-slate-200 font-medium">${p.cliente}</td>
+            <td class="p-3 font-semibold text-primary text-sm">$${p.total.toFixed(2)}</td>
+            <td class="p-3 text-slate-400 text-xs">${p.fecha}</td>
             <td class="p-3 text-right">
-                <select onchange="window.cd.updateOrderStatus(${idx}, this.value)" class="bg-transparent border border-slate-200 dark:border-darkBorder rounded-none p-1.5 text-xs text-slate-800 dark:text-slate-200 outline-none focus:border-primary">
-                    <option value="Pendiente" ${o.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
-                    <option value="Enviado" ${o.status === 'Enviado' ? 'selected' : ''}>Enviado</option>
-                    <option value="Entregado" ${o.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
+                <select onchange="window.cd.actualizarEstadoPedido(${indice}, this.value)" class="bg-transparent border border-slate-200 dark:border-darkBorder rounded-none p-1.5 text-xs text-slate-800 dark:text-slate-200 outline-none focus:border-primary cursor-pointer">
+                    <option value="Pendiente" ${p.estado === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                    <option value="Enviado" ${p.estado === 'Enviado' ? 'selected' : ''}>Enviado</option>
+                    <option value="Entregado" ${p.estado === 'Entregado' ? 'selected' : ''}>Entregado</option>
                 </select>
             </td>
         </tr>
     `).join('');
 }
 
-export function updateOrderStatus(index, newStatus) {
-    let orders = getLocalOrders();
-    orders[index].status = newStatus;
-    saveLocalOrders(orders);
+/**
+ * Actualiza en LocalStorage el estado del envío de un pedido específico.
+ */
+export function actualizarEstadoPedido(indice, nuevoEstado) {
+    let pedidos = obtenerPedidosLocales();
+    pedidos[indice].estado = nuevoEstado;
+    guardarPedidosLocales(pedidos);
 }
 
-export function loadEditCrud(id) {
-    const p = getLocalProducts().find(prod => prod.id === id);
+/**
+ * Carga los datos de un producto existente en el formulario para editarlo.
+ */
+export function cargarParaEditar(id) {
+    const p = obtenerProductosLocales().find(prod => prod.id === id);
     if (!p) return;
     document.getElementById('crud-id').value = p.id;
-    document.getElementById('crud-title').value = p.title;
-    document.getElementById('crud-price').value = p.price;
-    document.getElementById('crud-category').value = p.category;
-    document.getElementById('crud-image').value = p.image;
-    document.getElementById('crud-form-title').textContent = "Editar Producto";
-    document.getElementById('crud-cancel-btn').classList.remove('hidden');
+    document.getElementById('crud-titulo').value = p.titulo;
+    document.getElementById('crud-precio').value = p.precio;
+    document.getElementById('crud-categoria').value = p.categoria;
+    document.getElementById('crud-imagen').value = p.imagen;
+    document.getElementById('titulo-formulario-crud').textContent = "Editar Producto";
+    document.getElementById('btn-cancelar-crud').classList.remove('hidden');
 }
 
-export function deleteCrud(id) {
+/**
+ * Elimina permanentemente un producto de la base local tras confirmación.
+ */
+export function eliminarProducto(id) {
     if (confirm('¿Seguro que deseas eliminar este producto?')) {
-        const filtered = getLocalProducts().filter(p => p.id !== id);
-        saveLocalProducts(filtered);
-        renderAdminTable();
+        const filtrados = obtenerProductosLocales().filter(p => p.id !== id);
+        guardarProductosLocales(filtrados);
+        renderizarTablaAdmin();
     }
 }
 
-export function resetCrudForm() {
-    document.getElementById('admin-product-form').reset();
+/**
+ * Limpia todos los campos del formulario de productos.
+ */
+export function reiniciarFormularioCrud() {
+    document.getElementById('formulario-producto-admin').reset();
     document.getElementById('crud-id').value = '';
-    document.getElementById('crud-form-title').textContent = "Añadir Producto";
-    document.getElementById('crud-cancel-btn').classList.add('hidden');
+    document.getElementById('titulo-formulario-crud').textContent = "Añadir Producto";
+    document.getElementById('btn-cancelar-crud').classList.add('hidden');
 }
 
-export function initAdminEvents() {
-    document.getElementById('admin-product-form').addEventListener('submit', function(e) {
+/**
+ * Inicializa el evento principal del formulario para CREAR o ACTUALIZAR un producto.
+ */
+export function inicializarEventosAdmin() {
+    document.getElementById('formulario-producto-admin').addEventListener('submit', function(e) {
         e.preventDefault();
+        
+        // Obtener valores
         const id = document.getElementById('crud-id').value;
-        const title = document.getElementById('crud-title').value;
-        const price = parseFloat(document.getElementById('crud-price').value);
-        const category = document.getElementById('crud-category').value;
-        const image = document.getElementById('crud-image').value;
+        const titulo = document.getElementById('crud-titulo').value;
+        const precio = parseFloat(document.getElementById('crud-precio').value);
+        const categoria = document.getElementById('crud-categoria').value;
+        const imagen = document.getElementById('crud-imagen').value;
 
-        let products = getLocalProducts();
+        let productos = obtenerProductosLocales();
 
+        // Lógica: Si hay ID es una edición, sino es una creación nueva
         if (id) {
-            const index = products.findIndex(p => p.id === parseInt(id));
-            if (index !== -1) products[index] = { ...products[index], title, price, category, image };
+            const indice = productos.findIndex(p => p.id === parseInt(id));
+            if (indice !== -1) productos[indice] = { ...productos[indice], titulo, precio, categoria, imagen };
         } else {
-            products.push({ id: Date.now(), title, price, category, image, salesCount: 0, reviews: [] });
+            // Creamos un ID basado en la marca de tiempo (timestamp)
+            productos.push({ id: Date.now(), titulo, precio, categoria, imagen, cantidadVentas: 0, resenas: [] });
         }
 
-        saveLocalProducts(products);
-        resetCrudForm();
-        renderAdminTable();
+        // Guardamos todo y limpiamos la vista
+        guardarProductosLocales(productos);
+        reiniciarFormularioCrud();
+        renderizarTablaAdmin();
     });
 }

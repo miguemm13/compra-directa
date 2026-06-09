@@ -1,55 +1,61 @@
-import { seedCatalogData } from './storage.js';
-import { initTheme, toggleTheme, monitorNetwork, navigateTo, toggleAuthCard, toggleCartModal, toggleCheckoutModal } from './ui.js';
-import { checkSession, handleUserMenuClick, logout, initAuthEvents } from './auth.js';
-import { renderLandingProducts, initCatalogEvents } from './catalog.js';
-import { addToCart, subtractCartItem, cloneCartItem, removeCartItem, clearCart, openCheckout, updateCartUI, initCartEvents } from './cart.js';
-import { switchAdminTab, loadEditCrud, deleteCrud, resetCrudForm, updateOrderStatus, initAdminEvents } from './admin.js';
+import { poblarDatosCatalogo } from './storage.js';
+import { inicializarTema, alternarTema, monitorizarRed, navegarA, alternarTarjetaAutenticacion, alternarModalCarrito, alternarModalPago } from './ui.js';
+import { verificarSesion, manejarClicMenuUsuario, cerrarSesion, inicializarEventosAuth } from './auth.js';
+import { renderizarProductosInicio, inicializarEventosCatalogo, abrirDetalleProducto } from './catalog.js';
+import { agregarAlCarrito, restarDelCarrito, clonarArticuloCarrito, eliminarDelCarrito, vaciarCarrito, abrirPago, actualizarInterfazCarrito, inicializarEventosCarrito } from './cart.js';
+import { cambiarPestanaAdmin, cargarParaEditar, eliminarProducto, reiniciarFormularioCrud, actualizarEstadoPedido, inicializarEventosAdmin } from './admin.js';
 
-// Exponer funciones globales para los eventos inline del HTML
+// Exponer funciones globales para los eventos inline ('onclick', 'onsubmit') del HTML
 window.cd = {
-    navigateTo,
-    toggleTheme,
-    handleUserMenuClick,
-    toggleAuthCard,
-    logout,
-    toggleCartModal,
-    toggleCheckoutModal,
-    addToCart,
-    subtractCartItem,
-    cloneCartItem,
-    removeCartItem,
-    clearCart,
-    openCheckout,
-    switchAdminTab,
-    loadEditCrud,
-    deleteCrud,
-    resetCrudForm,
-    updateOrderStatus
+    navegarA,
+    alternarTema,
+    manejarClicMenuUsuario,
+    alternarTarjetaAutenticacion,
+    cerrarSesion,
+    alternarModalCarrito,
+    alternarModalPago,
+    agregarAlCarrito,
+    restarDelCarrito,
+    clonarArticuloCarrito,
+    eliminarDelCarrito,
+    vaciarCarrito,
+    abrirPago,
+    cambiarPestanaAdmin,
+    cargarParaEditar,
+    eliminarProducto,
+    reiniciarFormularioCrud,
+    actualizarEstadoPedido,
+    abrirDetalleProducto // Nueva exposición requerida por catalog.js
 };
 
+// Registro del Service Worker para el modo offline (PWA)
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => { 
         navigator.serviceWorker.register('./sw.js').catch(e => console.log(e)); 
     });
 }
 
-// Inicio Automático
+// Inicialización Automática al cargar el script
 (async () => {
-    initTheme();
-    checkSession();
-    await seedCatalogData();
-    updateCartUI();
+    // 1. Carga tema y sesión
+    inicializarTema();
+    verificarSesion();
     
-    // Listeners
-    window.addEventListener('online', monitorNetwork);
-    window.addEventListener('offline', monitorNetwork);
-    monitorNetwork();
+    // 2. Intenta cargar los datos de la FakeStoreAPI traducidos
+    await poblarDatosCatalogo();
     
-    // Inicializar eventos de formularios
-    initAuthEvents();
-    initCatalogEvents();
-    initCartEvents();
-    initAdminEvents();
+    // 3. Renderiza UI inicial
+    actualizarInterfazCarrito();
+    renderizarProductosInicio();
     
-    renderLandingProducts();
+    // 4. Activa el monitor de internet en tiempo real
+    window.addEventListener('online', monitorizarRed);
+    window.addEventListener('offline', monitorizarRed);
+    monitorizarRed(); // Ejecución inicial
+    
+    // 5. Encender escuchadores de eventos de todos los módulos
+    inicializarEventosAuth();
+    inicializarEventosCatalogo();
+    inicializarEventosCarrito();
+    inicializarEventosAdmin();
 })();

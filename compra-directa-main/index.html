@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Compra Directa - Minimalist</title>
+    <title>Compra Directa - Minimalista</title>
+    <!-- Tailwind CSS (No se puede traducir porque es un framework con clases definidas en inglés) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -34,33 +35,40 @@
 </head>
 <body class="bg-white text-slate-900 dark:bg-darkBg dark:text-white min-h-screen flex flex-col antialiased transition-colors duration-300 selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-black">
 
+    <!-- CABECERA PRINCIPAL -->
     <header class="bg-white/80 dark:bg-darkBg/80 sticky top-0 z-50 backdrop-blur-lg border-b border-slate-100 dark:border-darkBorder transition-colors duration-300">
         <div class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <h1 class="text-xl font-bold tracking-tight cursor-pointer hover:opacity-70 transition-opacity" onclick="window.cd.navigateTo('landing')">
+            <h1 class="text-xl font-bold tracking-tight cursor-pointer hover:opacity-70 transition-opacity" onclick="window.cd.navegarA('inicio')">
                 CompraDirecta.
             </h1>
             
+            <!-- NAVEGACIÓN -->
             <nav class="hidden md:flex items-center gap-8">
-                <button onclick="window.cd.navigateTo('landing')" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer">Inicio</button>
-                <button onclick="window.cd.navigateTo('shop')" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer">Catálogo</button>
-                <button onclick="window.cd.navigateTo('admin')" id="nav-admin-link" class="hidden text-sm font-medium text-slate-900 dark:text-white hover:opacity-70 transition-colors cursor-pointer items-center gap-1">Administración</button>
+                <button onclick="window.cd.navegarA('inicio')" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer">Inicio</button>
+                <button onclick="window.cd.navegarA('tienda')" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer">Catálogo</button>
+                <button onclick="window.cd.navegarA('admin')" id="enlace-nav-admin" class="hidden text-sm font-medium text-slate-900 dark:text-white hover:opacity-70 transition-colors cursor-pointer items-center gap-1">Administración</button>
             </nav>
 
+            <!-- CONTROLES DERECHOS -->
             <div class="flex items-center gap-5">
-                <button onclick="window.cd.toggleTheme()" class="text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" title="Modo Oscuro/Claro">
+                <!-- Botón Modo Oscuro/Claro -->
+                <button onclick="window.cd.alternarTema()" class="text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" title="Modo Oscuro/Claro">
                     <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                     <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                 </button>
 
-                <span id="network-badge" class="px-2 py-0.5 rounded text-[10px] font-medium border">Verificando...</span>
+                <!-- Indicador de Red (Online/Offline) -->
+                <span id="indicador-red" class="px-2 py-0.5 rounded text-[10px] font-medium border">Verificando...</span>
                 
-                <button id="cart-btn" onclick="window.cd.toggleCartModal(true)" class="relative text-slate-900 dark:text-white transition-colors cursor-pointer flex items-center">
+                <!-- Botón del Carrito -->
+                <button id="btn-carrito" onclick="window.cd.alternarModalCarrito(true)" class="relative text-slate-900 dark:text-white transition-colors cursor-pointer flex items-center">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-                    <span id="cart-count" class="absolute -top-1.5 -right-2 bg-slate-900 dark:bg-white text-white dark:text-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+                    <span id="contador-carrito" class="absolute -top-1.5 -right-2 bg-slate-900 dark:bg-white text-white dark:text-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
                 </button>
 
-                <div id="user-menu" class="relative">
-                    <button onclick="window.cd.handleUserMenuClick()" id="user-btn" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer">
+                <!-- Menú Usuario -->
+                <div id="menu-usuario" class="relative">
+                    <button onclick="window.cd.manejarClicMenuUsuario()" id="btn-usuario" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer">
                         Ingresar
                     </button>
                 </div>
@@ -68,13 +76,16 @@
         </div>
     </header>
 
-    <div id="offline-alert" class="bg-slate-900 dark:bg-white text-white dark:text-black text-center py-2 text-xs font-medium hidden">
+    <!-- ALERTA MODO OFFLINE -->
+    <div id="alerta-offline" class="bg-slate-900 dark:bg-white text-white dark:text-black text-center py-2 text-xs font-medium hidden">
         Modo offline activo. Las compras se procesarán al recuperar conexión.
     </div>
 
+    <!-- CONTENEDOR PRINCIPAL DE VISTAS (SPA) -->
     <main class="flex-grow">
 
-        <section id="view-landing" class="spa-view block">
+        <!-- VISTA: INICIO (LANDING PAGE) -->
+        <section id="vista-inicio" class="spa-view block">
             <div class="py-24 px-6 text-center">
                 <div class="max-w-3xl mx-auto">
                     <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-tighter leading-tight text-slate-900 dark:text-white">
@@ -83,63 +94,64 @@
                     <p class="text-sm md:text-base text-slate-500 dark:text-slate-400 mb-10 max-w-xl mx-auto font-light">
                         Una experiencia e-commerce pura. Sin distracciones, totalmente offline y con un diseño minimalista concebido para la conversión.
                     </p>
-                    <button onclick="window.cd.navigateTo('shop')" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black font-medium text-sm px-8 py-3 transition-colors cursor-pointer tracking-wide">
+                    <button onclick="window.cd.navegarA('tienda')" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black font-medium text-sm px-8 py-3 transition-colors cursor-pointer tracking-wide">
                         Ver Colección
                     </button>
                 </div>
             </div>
 
-
             <div class="container mx-auto px-6 py-16 border-t border-slate-100 dark:border-darkBorder">
                 <div class="flex justify-between items-end mb-8">
                     <h3 class="text-2xl font-bold tracking-tight">Destacados</h3>
-                    <button onclick="window.cd.navigateTo('shop')" class="text-sm font-medium hover:underline">Ver todos &rarr;</button>
+                    <button onclick="window.cd.navegarA('tienda')" class="text-sm font-medium hover:underline">Ver todos &rarr;</button>
                 </div>
-                <div id="featured-products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8"></div>
+                <div id="grid-productos-destacados" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8"></div>
             </div>
         </section>
 
-        <!-- VIEW: SHOP -->
-        <section id="view-shop" class="spa-view hidden container mx-auto px-6 py-12">
+        <!-- VISTA: CATÁLOGO (TIENDA) -->
+        <section id="vista-tienda" class="spa-view hidden container mx-auto px-6 py-12">
+            <!-- Barra de Filtros -->
             <div class="flex flex-col md:flex-row gap-6 mb-10 items-end">
                 <div class="flex-grow w-full">
-                    <input type="text" id="search-input" placeholder="Buscar productos..." class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors placeholder:text-slate-400">
+                    <input type="text" id="input-busqueda" placeholder="Buscar productos..." class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors placeholder:text-slate-400">
                 </div>
                 <div class="w-full md:w-48">
-                    <select id="category-filter" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-slate-500 dark:text-slate-400"></select>
+                    <select id="filtro-categoria" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-slate-500 dark:text-slate-400"></select>
                 </div>
                 <div class="w-full md:w-32">
-                    <input type="number" id="price-filter" placeholder="Precio Max." class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors placeholder:text-slate-400">
+                    <input type="number" id="filtro-precio" placeholder="Precio Max." class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors placeholder:text-slate-400">
                 </div>
             </div>
-            <div id="shop-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+            <div id="grid-productos-tienda" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></div>
         </section>
 
-        <!-- VIEW: PRODUCT DETAIL -->
-        <section id="view-product-detail" class="spa-view hidden container mx-auto px-6 py-12 max-w-4xl">
-            <button onclick="window.cd.navigateTo('shop')" class="text-sm font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors cursor-pointer">&larr; Volver</button>
+        <!-- VISTA: DETALLE DE PRODUCTO Y RESEÑAS -->
+        <section id="vista-detalle-producto" class="spa-view hidden container mx-auto px-6 py-12 max-w-4xl">
+            <button onclick="window.cd.navegarA('tienda')" class="text-sm font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors cursor-pointer">&larr; Volver</button>
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
                 <div class="flex items-center justify-center p-8 bg-white dark:bg-darkCard border border-slate-100 dark:border-darkBorder">
-                    <img id="detail-img" src="" class="w-full object-contain">
+                    <img id="detalle-img" src="" class="w-full object-contain">
                 </div>
                 <div class="flex flex-col justify-center">
-                    <span id="detail-category" class="text-xs uppercase tracking-widest text-slate-400 mb-2"></span>
-                    <h2 id="detail-title" class="text-2xl font-bold leading-tight mb-2"></h2>
-                    <div id="detail-stars-avg" class="text-sm mb-6 flex items-center"></div>
-                    <p id="detail-price" class="text-3xl font-light mb-8"></p>
-                    <button id="detail-add-btn" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black font-medium text-sm py-4 cursor-pointer transition-colors uppercase tracking-widest">Agregar al Carrito</button>
+                    <span id="detalle-categoria" class="text-xs uppercase tracking-widest text-slate-400 mb-2"></span>
+                    <h2 id="detalle-titulo" class="text-2xl font-bold leading-tight mb-2"></h2>
+                    <div id="promedio-estrellas-detalle" class="text-sm mb-6 flex items-center"></div>
+                    <p id="detalle-precio" class="text-3xl font-light mb-8"></p>
+                    <button id="btn-detalle-agregar" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black font-medium text-sm py-4 cursor-pointer transition-colors uppercase tracking-widest">Agregar al Carrito</button>
                 </div>
             </div>
 
+            <!-- Sección Reseñas -->
             <div class="mt-16 pt-12 border-t border-slate-100 dark:border-darkBorder">
                 <h3 class="text-lg font-bold mb-8">Reseñas</h3>
-                <div id="reviews-list" class="space-y-6 mb-10 max-w-2xl"></div>
+                <div id="lista-resenas" class="space-y-6 mb-10 max-w-2xl"></div>
                 
-                <form id="review-form" class="max-w-2xl bg-slate-50 dark:bg-darkCard p-6 border border-slate-100 dark:border-darkBorder">
+                <form id="form-resena" class="max-w-2xl bg-slate-50 dark:bg-darkCard p-6 border border-slate-100 dark:border-darkBorder">
                     <h4 class="text-sm font-bold mb-4">Escribir una reseña</h4>
                     <div class="mb-4">
-                        <select id="review-stars" class="bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm w-32 cursor-pointer">
+                        <select id="resena-estrellas" class="bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm w-32 cursor-pointer">
                             <option value="5">5 Estrellas</option>
                             <option value="4">4 Estrellas</option>
                             <option value="3">3 Estrellas</option>
@@ -147,124 +159,133 @@
                             <option value="1">1 Estrella</option>
                         </select>
                     </div>
-                    <textarea id="review-comment" required placeholder="Tu opinión..." class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors mb-4 resize-none" rows="2"></textarea>
+                    <textarea id="resena-comentario" required placeholder="Tu opinión..." class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors mb-4 resize-none" rows="2"></textarea>
                     <button type="submit" class="bg-slate-200 hover:bg-slate-300 dark:bg-darkBorder dark:hover:bg-slate-800 text-slate-900 dark:text-white font-medium px-6 py-2 text-xs cursor-pointer transition-colors uppercase tracking-widest">Enviar Reseña</button>
                 </form>
             </div>
         </section>
 
-        <!-- VIEW: AUTH -->
-        <section id="view-auth" class="spa-view hidden container mx-auto px-6 py-20 max-w-sm">
-            <div id="card-login" class="transition-colors duration-300">
+        <!-- VISTA: AUTENTICACIÓN (LOGIN, REGISTRO, RECUPERAR) -->
+        <section id="vista-autenticacion" class="spa-view hidden container mx-auto px-6 py-20 max-w-sm">
+            
+            <!-- Tarjeta de Login -->
+            <div id="tarjeta-login" class="transition-colors duration-300">
                 <h3 class="text-2xl font-bold mb-8 text-center">Acceso</h3>
-                <form id="login-form" class="space-y-6">
-                    <input type="email" id="login-email" required placeholder="Email" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                    <input type="password" id="login-password" required placeholder="Contraseña" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                <form id="form-login" class="space-y-6">
+                    <input type="email" id="login-email" required placeholder="Correo Electrónico" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                    <input type="password" id="login-contrasena" required placeholder="Contraseña" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
                     <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black font-medium py-3 cursor-pointer text-sm transition-colors uppercase tracking-widest mt-4">Ingresar</button>
                 </form>
                 <div class="mt-6 flex flex-col gap-3 text-center text-xs">
-                    <button onclick="window.cd.toggleAuthCard('register')" class="text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Crear cuenta nueva</button>
-                    <button onclick="window.cd.toggleAuthCard('recover')" class="text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Recuperar contraseña</button>
+                    <button onclick="window.cd.alternarTarjetaAutenticacion('registro')" class="text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Crear cuenta nueva</button>
+                    <button onclick="window.cd.alternarTarjetaAutenticacion('recuperar')" class="text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Recuperar contraseña</button>
                 </div>
             </div>
 
-            <div id="card-register" class="hidden transition-colors duration-300">
+            <!-- Tarjeta de Registro -->
+            <div id="tarjeta-registro" class="hidden transition-colors duration-300">
                 <h3 class="text-2xl font-bold mb-8 text-center">Registro</h3>
-                <form id="register-form" class="space-y-6">
-                    <input type="text" id="reg-name" required placeholder="Nombre completo" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                    <input type="email" id="reg-email" required placeholder="Email" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                    <input type="password" id="reg-password" required placeholder="Contraseña" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                    <input type="password" id="reg-password-conf" required placeholder="Confirmar Contraseña" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                    <select id="reg-sec-q" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-slate-500 dark:text-slate-400">
-                        <option value="pet">¿Nombre de tu primera mascota?</option>
-                        <option value="city">¿Ciudad donde naciste?</option>
+                <form id="form-registro" class="space-y-6">
+                    <input type="text" id="reg-nombre" required placeholder="Nombre completo" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                    <input type="email" id="reg-email" required placeholder="Correo Electrónico" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                    <input type="password" id="reg-contrasena" required placeholder="Contraseña" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                    <input type="password" id="reg-contrasena-conf" required placeholder="Confirmar Contraseña" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                    <select id="reg-preg-seg" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-slate-500 dark:text-slate-400">
+                        <option value="mascota">¿Nombre de tu primera mascota?</option>
+                        <option value="ciudad">¿Ciudad donde naciste?</option>
                         <option value="color">¿Color favorito?</option>
                     </select>
-                    <input type="text" id="reg-sec-a" required placeholder="Respuesta de seguridad" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                    <select id="reg-role" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-slate-500 dark:text-slate-400">
-                        <option value="client">Cliente</option>
+                    <input type="text" id="reg-resp-seg" required placeholder="Respuesta de seguridad" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                    <select id="reg-rol" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-slate-500 dark:text-slate-400">
+                        <option value="cliente">Cliente</option>
                         <option value="admin">Administrador</option>
                     </select>
                     <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black font-medium py-3 cursor-pointer text-sm transition-colors uppercase tracking-widest mt-4">Registrarse</button>
                 </form>
-                <button onclick="window.cd.toggleAuthCard('login')" class="w-full text-center text-xs text-slate-500 mt-6 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Volver al inicio de sesión</button>
+                <button onclick="window.cd.alternarTarjetaAutenticacion('login')" class="w-full text-center text-xs text-slate-500 mt-6 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Volver al inicio de sesión</button>
             </div>
 
-            <div id="card-recover" class="hidden transition-colors duration-300">
+            <!-- Tarjeta de Recuperar Contraseña -->
+            <div id="tarjeta-recuperar" class="hidden transition-colors duration-300">
                 <h3 class="text-2xl font-bold mb-8 text-center">Recuperar</h3>
-                <form id="recover-form" class="space-y-6">
-                    <input type="email" id="recover-email" required placeholder="Email registrado" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                    <select id="recover-sec-q" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-slate-500 dark:text-slate-400">
-                        <option value="pet">¿Nombre de tu primera mascota?</option>
-                        <option value="city">¿Ciudad donde naciste?</option>
+                <form id="form-recuperar" class="space-y-6">
+                    <input type="email" id="recuperar-email" required placeholder="Correo registrado" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                    <select id="recuperar-preg-seg" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-slate-500 dark:text-slate-400">
+                        <option value="mascota">¿Nombre de tu primera mascota?</option>
+                        <option value="ciudad">¿Ciudad donde naciste?</option>
                         <option value="color">¿Color favorito?</option>
                     </select>
-                    <input type="text" id="recover-sec-a" required placeholder="Respuesta de seguridad" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                    <input type="password" id="recover-new-password" required placeholder="Nueva contraseña" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                    <input type="password" id="recover-new-password-conf" required placeholder="Confirmar nueva contraseña" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                    <input type="text" id="recuperar-resp-seg" required placeholder="Respuesta de seguridad" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                    <input type="password" id="recuperar-nueva-contrasena" required placeholder="Nueva contraseña" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                    <input type="password" id="recuperar-nueva-contrasena-conf" required placeholder="Confirmar nueva contraseña" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
                     <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black font-medium py-3 cursor-pointer text-sm transition-colors uppercase tracking-widest mt-4">Restablecer Contraseña</button>
                 </form>
-                <button onclick="window.cd.toggleAuthCard('login')" class="w-full text-center text-xs text-slate-500 mt-6 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Cancelar</button>
+                <button onclick="window.cd.alternarTarjetaAutenticacion('login')" class="w-full text-center text-xs text-slate-500 mt-6 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Cancelar</button>
             </div>
         </section>
 
-        <!-- VIEW: PROFILE -->
-        <section id="view-profile" class="spa-view hidden container mx-auto px-6 py-20 max-w-sm">
+        <!-- VISTA: PERFIL DE USUARIO -->
+        <section id="vista-perfil" class="spa-view hidden container mx-auto px-6 py-20 max-w-sm">
             <h3 class="text-2xl font-bold mb-8 text-center">Perfil</h3>
-            <form id="profile-form" class="space-y-6">
-                <input type="text" id="prof-name" required placeholder="Nombre" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                <input type="url" id="prof-avatar" required placeholder="URL Avatar" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                <textarea id="prof-address" required placeholder="Dirección" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors resize-none" rows="2"></textarea>
+            <form id="form-perfil" class="space-y-6">
+                <input type="text" id="perfil-nombre" required placeholder="Nombre" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                <input type="url" id="perfil-avatar" required placeholder="URL Avatar" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                <textarea id="perfil-direccion" required placeholder="Dirección de envío" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors resize-none" rows="2"></textarea>
                 <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black font-medium py-3 text-sm cursor-pointer transition-colors uppercase tracking-widest mt-4">Guardar</button>
-                <button type="button" onclick="window.cd.logout()" class="w-full border border-slate-200 dark:border-darkBorder hover:bg-slate-50 dark:hover:bg-darkBorder text-slate-900 dark:text-white font-medium py-3 text-sm cursor-pointer transition-colors uppercase tracking-widest">Cerrar Sesión</button>
+                <button type="button" onclick="window.cd.cerrarSesion()" class="w-full border border-slate-200 dark:border-darkBorder hover:bg-slate-50 dark:hover:bg-darkBorder text-slate-900 dark:text-white font-medium py-3 text-sm cursor-pointer transition-colors uppercase tracking-widest">Cerrar Sesión</button>
             </form>
         </section>
 
-        <!-- VIEW: ADMIN -->
-        <section id="view-admin" class="spa-view hidden container mx-auto px-6 py-12">
+        <!-- VISTA: PANEL DE ADMINISTRACIÓN -->
+        <section id="vista-admin" class="spa-view hidden container mx-auto px-6 py-12">
+            
+            <!-- Pestañas Admin -->
             <div class="flex gap-8 border-b border-slate-100 dark:border-darkBorder mb-8">
-                <button onclick="window.cd.switchAdminTab('dashboard')" id="tab-btn-dashboard" class="pb-4 text-sm font-medium border-b-2 border-slate-900 dark:border-white text-slate-900 dark:text-white transition-colors cursor-pointer">Dashboard</button>
-                <button onclick="window.cd.switchAdminTab('crud')" id="tab-btn-crud" class="pb-4 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Catálogo</button>
-                <button onclick="window.cd.switchAdminTab('sales')" id="tab-btn-sales" class="pb-4 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Ventas</button>
+                <button onclick="window.cd.cambiarPestanaAdmin('dashboard')" id="btn-pestana-dashboard" class="pb-4 text-sm font-medium border-b-2 border-slate-900 dark:border-white text-slate-900 dark:text-white transition-colors cursor-pointer">Métricas</button>
+                <button onclick="window.cd.cambiarPestanaAdmin('crud')" id="btn-pestana-crud" class="pb-4 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Catálogo</button>
+                <button onclick="window.cd.cambiarPestanaAdmin('ventas')" id="btn-pestana-ventas" class="pb-4 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Ventas</button>
             </div>
 
+            <!-- Dashboard Métricas -->
             <div id="admin-tab-dashboard" class="admin-tab block space-y-12">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div class="p-6 border border-slate-100 dark:border-darkBorder">
-                        <h4 class="text-[10px] text-slate-400 uppercase tracking-widest mb-2">Ingresos</h4>
-                        <p id="metric-earnings" class="text-3xl font-light text-slate-900 dark:text-white">$0.00</p>
+                        <h4 class="text-[10px] text-slate-400 uppercase tracking-widest mb-2">Ingresos Totales</h4>
+                        <p id="metrica-ingresos" class="text-3xl font-light text-slate-900 dark:text-white">$0.00</p>
                     </div>
                     <div class="p-6 border border-slate-100 dark:border-darkBorder">
-                        <h4 class="text-[10px] text-slate-400 uppercase tracking-widest mb-2">Usuarios</h4>
-                        <p id="metric-users-reg" class="text-3xl font-light text-slate-900 dark:text-white">0</p>
+                        <h4 class="text-[10px] text-slate-400 uppercase tracking-widest mb-2">Usuarios Registrados</h4>
+                        <p id="metrica-usuarios-reg" class="text-3xl font-light text-slate-900 dark:text-white">0</p>
                     </div>
                     <div class="p-6 border border-slate-100 dark:border-darkBorder">
-                        <h4 class="text-[10px] text-slate-400 uppercase tracking-widest mb-2">Activos</h4>
-                        <p id="metric-users-act" class="text-3xl font-light text-slate-900 dark:text-white">0</p>
+                        <h4 class="text-[10px] text-slate-400 uppercase tracking-widest mb-2">Usuarios Activos</h4>
+                        <p id="metrica-usuarios-act" class="text-3xl font-light text-slate-900 dark:text-white">0</p>
                     </div>
                 </div>
 
                 <div>
-                    <h3 class="text-sm font-bold uppercase tracking-widest mb-6">Top Vendidos</h3>
-                    <div id="top-products-list" class="max-w-2xl"></div>
+                    <h3 class="text-sm font-bold uppercase tracking-widest mb-6">Top 3 Vendidos</h3>
+                    <div id="lista-top-productos" class="max-w-2xl"></div>
                 </div>
             </div>
 
+            <!-- CRUD (Crear, Leer, Actualizar, Borrar) -->
             <div id="admin-tab-crud" class="admin-tab hidden flex flex-col lg:flex-row gap-12">
                 <div class="w-full lg:w-1/3">
-                    <h3 id="crud-form-title" class="text-sm font-bold uppercase tracking-widest mb-6">Nuevo Producto</h3>
-                    <form id="admin-product-form" class="space-y-6">
+                    <h3 id="titulo-formulario-crud" class="text-sm font-bold uppercase tracking-widest mb-6">Nuevo Producto</h3>
+                    <form id="formulario-producto-admin" class="space-y-6">
                         <input type="hidden" id="crud-id">
-                        <input type="text" id="crud-title" placeholder="Título" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                        <input type="number" step="0.01" id="crud-price" placeholder="Precio ($)" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                        <input type="text" id="crud-category" placeholder="Categoría" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
-                        <input type="url" id="crud-image" placeholder="URL Imagen" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                        <input type="text" id="crud-titulo" placeholder="Título" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                        <input type="number" step="0.01" id="crud-precio" placeholder="Precio ($)" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                        <input type="text" id="crud-categoria" placeholder="Categoría" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
+                        <input type="url" id="crud-imagen" placeholder="URL Imagen" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-2 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors">
                         <div class="flex gap-4 pt-4">
                             <button type="submit" class="flex-grow bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black font-medium py-3 text-xs cursor-pointer transition-colors uppercase tracking-widest">Guardar</button>
-                            <button type="button" id="crud-cancel-btn" onclick="window.cd.resetCrudForm()" class="hidden flex-grow border border-slate-200 dark:border-darkBorder text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-darkBorder font-medium py-3 text-xs cursor-pointer transition-colors uppercase tracking-widest">Cancelar</button>
+                            <button type="button" id="btn-cancelar-crud" onclick="window.cd.reiniciarFormularioCrud()" class="hidden flex-grow border border-slate-200 dark:border-darkBorder text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-darkBorder font-medium py-3 text-xs cursor-pointer transition-colors uppercase tracking-widest">Cancelar</button>
                         </div>
                     </form>
                 </div>
+                <!-- Tabla Inventario -->
                 <div class="flex-grow overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead>
@@ -275,12 +296,13 @@
                                 <th class="p-3 text-right font-medium">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody id="admin-table-body"></tbody>
+                        <tbody id="cuerpo-tabla-admin"></tbody>
                     </table>
                 </div>
             </div>
 
-            <div id="admin-tab-sales" class="admin-tab hidden overflow-x-auto">
+            <!-- Historial de Ventas -->
+            <div id="admin-tab-ventas" class="admin-tab hidden overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead>
                         <tr class="border-b-2 border-slate-100 dark:border-darkBorder text-slate-400">
@@ -291,52 +313,59 @@
                             <th class="p-3 text-right font-medium">Estado</th>
                         </tr>
                     </thead>
-                    <tbody id="admin-sales-body"></tbody>
+                    <tbody id="cuerpo-ventas-admin"></tbody>
                 </table>
             </div>
         </section>
 
     </main>
 
-    <!-- MODALS -->
-    <div id="checkout-modal" class="fixed inset-0 bg-white/95 dark:bg-black/95 z-50 flex items-center justify-center hidden">
+    <!-- VENTANAS MODALES FLOTANTES -->
+
+    <!-- Modal Formulario de Pago (Checkout) -->
+    <div id="modal-pago" class="fixed inset-0 bg-white/95 dark:bg-black/95 z-50 flex items-center justify-center hidden">
         <div class="max-w-md w-full px-6">
             <h3 class="text-2xl font-bold mb-8 text-center">Pago</h3>
-            <form id="checkout-form" class="space-y-6">
-                <input type="text" id="card-number" pattern="\d{16}" maxlength="16" required placeholder="Número de Tarjeta (16 dígitos)" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-center font-mono">
+            <form id="form-pago" class="space-y-6">
+                <input type="text" id="pago-tarjeta" pattern="\d{16}" maxlength="16" required placeholder="Número de Tarjeta (16 dígitos)" class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-center font-mono">
                 <div class="grid grid-cols-2 gap-6">
-                    <input type="text" id="card-expiry" placeholder="MM/AA" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-center font-mono">
-                    <input type="password" id="card-cvc" pattern="\d{3}" maxlength="3" placeholder="CVC" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-center font-mono">
+                    <input type="text" id="pago-fecha" placeholder="MM/AA" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-center font-mono">
+                    <input type="password" id="pago-cvc" pattern="\d{3}" maxlength="3" placeholder="CVC" required class="w-full bg-transparent border-b border-slate-200 dark:border-darkBorder py-3 outline-none text-sm focus:border-slate-900 dark:focus:border-white transition-colors text-center font-mono">
                 </div>
                 <div class="flex flex-col gap-3 pt-6">
                     <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black font-medium py-4 text-sm cursor-pointer transition-colors uppercase tracking-widest">Confirmar Compra</button>
-                    <button type="button" onclick="window.cd.toggleCheckoutModal(false)" class="w-full text-slate-500 hover:text-slate-900 dark:hover:text-white py-3 text-xs cursor-pointer transition-colors uppercase tracking-widest">Cancelar</button>
+                    <button type="button" onclick="window.cd.alternarModalPago(false)" class="w-full text-slate-500 hover:text-slate-900 dark:hover:text-white py-3 text-xs cursor-pointer transition-colors uppercase tracking-widest">Cancelar</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <div id="cart-modal" class="fixed inset-0 bg-black/20 dark:bg-black/80 z-50 flex justify-end hidden backdrop-blur-sm">
+    <!-- Modal Panel Carrito de Compras Lateral -->
+    <div id="modal-carrito" class="fixed inset-0 bg-black/20 dark:bg-black/80 z-50 flex justify-end hidden backdrop-blur-sm">
         <div class="bg-white dark:bg-darkBg w-full max-w-md h-full flex flex-col border-l border-slate-100 dark:border-darkBorder transition-transform">
             <div class="flex justify-between items-center p-6 border-b border-slate-100 dark:border-darkBorder">
                 <h3 class="text-lg font-bold">Carrito</h3>
-                <button onclick="window.cd.toggleCartModal(false)" class="text-slate-400 hover:text-slate-900 dark:hover:text-white text-2xl font-light cursor-pointer">&times;</button>
+                <button onclick="window.cd.alternarModalCarrito(false)" class="text-slate-400 hover:text-slate-900 dark:hover:text-white text-2xl font-light cursor-pointer">&times;</button>
             </div>
-            <div id="cart-items" class="flex-grow overflow-y-auto px-6 py-4"></div>
+            <!-- Lista de productos añadidos -->
+            <div id="articulos-carrito" class="flex-grow overflow-y-auto px-6 py-4"></div>
+            
+            <!-- Contenedor inferior: Totales y botones -->
             <div class="p-6 border-t border-slate-100 dark:border-darkBorder bg-slate-50 dark:bg-darkCard">
-                <div class="flex justify-between text-sm text-slate-500 mb-2">Subtotal: <span id="cart-subtotal" class="font-medium text-slate-900 dark:text-white">$0.00</span></div>
-                <div class="flex justify-between text-lg font-bold mb-6">Total: <span id="cart-total">$0.00</span></div>
-                <button onclick="window.cd.openCheckout()" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black py-4 font-medium text-xs cursor-pointer transition-colors uppercase tracking-widest mb-3">Pagar Ahora</button>
-                <button onclick="window.cd.clearCart()" class="w-full text-slate-400 hover:text-slate-900 dark:hover:text-white py-2 text-[10px] cursor-pointer transition-colors uppercase tracking-widest">Vaciar Carrito</button>
+                <div class="flex justify-between text-sm text-slate-500 mb-2">Subtotal: <span id="subtotal-carrito" class="font-medium text-slate-900 dark:text-white">$0.00</span></div>
+                <div class="flex justify-between text-lg font-bold mb-6">Total: <span id="total-carrito">$0.00</span></div>
+                <button onclick="window.cd.abrirPago()" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-black py-4 font-medium text-xs cursor-pointer transition-colors uppercase tracking-widest mb-3">Pagar Ahora</button>
+                <button onclick="window.cd.vaciarCarrito()" class="w-full text-slate-400 hover:text-slate-900 dark:hover:text-white py-2 text-[10px] cursor-pointer transition-colors uppercase tracking-widest">Vaciar Carrito</button>
             </div>
         </div>
     </div>
 
+    <!-- PIE DE PÁGINA -->
     <footer class="border-t border-slate-100 dark:border-darkBorder py-8 mt-auto text-center text-xs text-slate-400">
         <p>CompraDirecta</p>
     </footer>
 
-    <!-- MAIN MODULE ENTRY -->
+    <!-- PUNTO DE ENTRADA DE JAVASCRIPT MODULAR -->
     <script type="module" src="./js/main.js"></script>
 </body>
 </html>

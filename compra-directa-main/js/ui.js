@@ -1,72 +1,94 @@
-import { getActiveSession } from './storage.js';
-import { renderShopProducts, renderLandingProducts } from './catalog.js';
-import { switchAdminTab } from './admin.js';
-
-export function navigateTo(viewId, productId = null) {
-    const session = getActiveSession();
-
-    if (viewId === 'admin' && (!session || session.role !== 'admin')) {
-        alert('Acceso denegado: Este módulo está restringido exclusivamente a Administradores.');
-        return navigateTo('landing');
+/**
+ * Muestra una vista principal y oculta todas las demás (comportamiento SPA - Single Page Application).
+ * @param {string} idVista - El identificador de la vista a mostrar (ej. 'tienda', 'inicio').
+ */
+export function navegarA(idVista) {
+    // Busca todos los elementos HTML que tengan la clase 'spa-view' y los oculta.
+    document.querySelectorAll('.spa-view').forEach(vista => {
+        vista.classList.add('hidden');
+        vista.classList.remove('block');
+    });
+    
+    // Busca la vista que queremos mostrar y la hace visible.
+    const vistaActiva = document.getElementById(`vista-${idVista}`);
+    if (vistaActiva) {
+        vistaActiva.classList.remove('hidden');
+        vistaActiva.classList.add('block');
     }
-
-    document.querySelectorAll('.spa-view').forEach(v => v.classList.add('hidden'));
-    const view = document.getElementById(`view-${viewId}`);
-    if(view) view.classList.remove('hidden');
-
-    if (viewId === 'shop') renderShopProducts();
-    if (viewId === 'landing') renderLandingProducts();
-    if (viewId === 'admin') switchAdminTab('dashboard');
-    if (viewId === 'product-detail' && productId) {
-        import('./catalog.js').then(m => m.renderProductDetail(productId));
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+    // Al navegar a cualquier lado, nos aseguramos de subir al inicio de la página
+    window.scrollTo(0, 0);
 }
 
-export function initTheme() {
-    const savedTheme = localStorage.getItem('cd_theme') || 'light';
-    if (savedTheme === 'dark') {
+/**
+ * Inicializa el tema visual (Claro/Oscuro) basándose en las preferencias del sistema del usuario.
+ */
+export function inicializarTema() {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         document.documentElement.classList.add('dark');
-    } else {
-        document.documentElement.classList.remove('dark');
     }
 }
 
-export function toggleTheme() {
-    if (document.documentElement.classList.contains('dark')) {
-        document.documentElement.classList.remove('dark');
-        localStorage.setItem('cd_theme', 'light');
-    } else {
-        document.documentElement.classList.add('dark');
-        localStorage.setItem('cd_theme', 'dark');
-    }
+/**
+ * Alterna manualmente entre el modo oscuro y el modo claro, agregando o quitando 
+ * la clase 'dark' de la etiqueta raíz del HTML.
+ */
+export function alternarTema() {
+    document.documentElement.classList.toggle('dark');
 }
 
-export function monitorNetwork() {
-    const badge = document.getElementById('network-badge');
-    const alertBanner = document.getElementById('offline-alert');
+/**
+ * Monitoriza el estado de la conexión a internet.
+ * Muestra alertas visuales si el usuario pierde la conexión, para indicarle que está en "Modo Offline".
+ */
+export function monitorizarRed() {
+    const indicador = document.getElementById('indicador-red');
+    const alertaOffline = document.getElementById('alerta-offline');
+    
     if (navigator.onLine) {
-        badge.textContent = "Online";
-        badge.className = "px-2.5 py-1 text-[10px] font-bold text-green-500 bg-green-500/10 rounded border border-green-500/20";
-        alertBanner.classList.add('hidden');
+        indicador.textContent = 'En Línea';
+        indicador.className = 'px-2 py-0.5 rounded text-[10px] font-medium border border-green-200 text-green-600 dark:border-green-800/30 dark:text-green-400 bg-green-50 dark:bg-green-900/10';
+        alertaOffline.classList.add('hidden');
     } else {
-        badge.textContent = "Offline";
-        badge.className = "px-2.5 py-1 text-[10px] font-bold text-red-500 bg-red-500/10 rounded border border-red-500/20 animate-pulse";
-        alertBanner.classList.remove('hidden');
+        indicador.textContent = 'Sin Conexión';
+        indicador.className = 'px-2 py-0.5 rounded text-[10px] font-medium border border-red-200 text-red-600 dark:border-red-800/30 dark:text-red-400 bg-red-50 dark:bg-red-900/10';
+        alertaOffline.classList.remove('hidden');
     }
 }
 
-export function toggleCartModal(show) { 
-    document.getElementById('cart-modal').classList.toggle('hidden', !show); 
+/**
+ * Muestra la tarjeta correcta dentro de la vista de Autenticación (Login, Registro, Recuperar contraseña).
+ */
+export function alternarTarjetaAutenticacion(tarjeta) {
+    document.getElementById('tarjeta-login').classList.add('hidden');
+    document.getElementById('tarjeta-registro').classList.add('hidden');
+    document.getElementById('tarjeta-recuperar').classList.add('hidden');
+    
+    document.getElementById(`tarjeta-${tarjeta}`).classList.remove('hidden');
 }
 
-export function toggleCheckoutModal(show) { 
-    document.getElementById('checkout-modal').classList.toggle('hidden', !show); 
+/**
+ * Abre o cierra el panel lateral del carrito de compras.
+ * @param {boolean} mostrar - Verdadero si queremos abrir el carrito, Falso para cerrarlo.
+ */
+export function alternarModalCarrito(mostrar) {
+    const modal = document.getElementById('modal-carrito');
+    const contenido = modal.querySelector('div');
+    if (mostrar) {
+        modal.classList.remove('hidden');
+        // Pequeño retardo para que la animación se aplique
+        setTimeout(() => contenido.classList.add('translate-x-0'), 10);
+    } else {
+        contenido.classList.remove('translate-x-0');
+        setTimeout(() => modal.classList.add('hidden'), 300);
+    }
 }
 
-export function toggleAuthCard(card) {
-    document.getElementById('card-login').classList.add('hidden');
-    document.getElementById('card-register').classList.add('hidden');
-    document.getElementById('card-recover').classList.add('hidden');
-    document.getElementById(`card-${card}`).classList.remove('hidden');
+/**
+ * Abre o cierra la ventana modal de pago (Checkout).
+ */
+export function alternarModalPago(mostrar) {
+    const modal = document.getElementById('modal-pago');
+    if (mostrar) modal.classList.remove('hidden');
+    else modal.classList.add('hidden');
 }

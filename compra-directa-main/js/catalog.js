@@ -1,126 +1,188 @@
-import { getLocalProducts, saveLocalProducts, getActiveSession } from './storage.js';
-import { navigateTo } from './ui.js';
-import { addToCart } from './cart.js';
+import { obtenerProductosLocales, guardarProductosLocales, obtenerSesionActiva } from './storage.js';
+import { navegarA } from './ui.js';
 
-export let activeProductId = null;
+let productosFiltrados = [];
 
-export function renderLandingProducts() {
-    const products = getLocalProducts();
-    const featured = [...products].sort((a,b) => b.salesCount - a.salesCount).slice(0,4);
-    const grid = document.getElementById('featured-products-grid');
-    if (!grid) return;
+/**
+ * Pinta los productos más vendidos en la página principal (vista de inicio).
+ */
+export function renderizarProductosInicio() {
+    const contenedor = document.getElementById('grid-productos-destacados');
+    if (!contenedor) return;
 
-    grid.innerHTML = featured.map(p => `
-        <div class="bg-white dark:bg-darkCard rounded-none border border-slate-200 dark:border-darkBorder flex flex-col justify-between hover:border-slate-300 dark:hover:border-primary transition-colors p-4">
-            <div class="flex items-center justify-center h-40 mb-4 bg-transparent">
-                <img src="${p.image}" onclick="window.cd.navigateTo('product-detail', ${p.id})" class="max-h-full max-w-full object-contain cursor-pointer drop-shadow-sm hover:scale-105 transition-transform duration-300">
+    // Obtiene productos, los ordena por ventas y toma solo los 4 primeros
+    const productos = obtenerProductosLocales()
+        .sort((a, b) => b.cantidadVentas - a.cantidadVentas)
+        .slice(0, 4);
+
+    contenedor.innerHTML = productos.map(p => `
+        <div class="group cursor-pointer" onclick="window.cd.abrirDetalleProducto(${p.id})">
+            <div class="bg-white dark:bg-darkCard aspect-square mb-4 flex items-center justify-center p-6 border border-slate-100 dark:border-darkBorder group-hover:border-slate-300 dark:group-hover:border-slate-700 transition-colors">
+                <img src="${p.imagen}" alt="${p.titulo}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
             </div>
-            <h4 class="font-medium text-sm truncate text-slate-800 dark:text-slate-200">${p.title}</h4>
-            <p class="text-sm font-semibold text-primary mt-1">$${p.price.toFixed(2)}</p>
-            <button onclick="window.cd.addToCart(${p.id})" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-primary dark:hover:bg-primaryHover text-white font-medium text-xs py-2 mt-4 cursor-pointer transition-colors uppercase tracking-wider">Añadir al Carrito</button>
+            <h4 class="font-medium text-sm truncate mb-1 text-slate-800 dark:text-slate-200">${p.titulo}</h4>
+            <p class="font-light text-slate-500 dark:text-slate-400">$${p.precio.toFixed(2)}</p>
         </div>
     `).join('');
 }
 
-export function renderShopProducts() {
-    const products = getLocalProducts();
-    const select = document.getElementById('category-filter');
-    if (select && select.innerHTML === '') {
-        const categories = ['all', ...new Set(products.map(p => p.category))];
-        select.innerHTML = categories.map(c => `<option value="${c}">${c === 'all' ? 'Todas' : c}</option>`).join('');
+/**
+ * Pinta todos los productos en la vista del Catálogo (Tienda).
+ */
+export function renderizarProductosTienda(datos = null) {
+    const contenedor = document.getElementById('grid-productos-tienda');
+    if (!contenedor) return;
+
+    // Si no se le pasan datos filtrados, muestra todos
+    const productos = datos || obtenerProductosLocales();
+    
+    // Si no hay productos (por ejemplo tras filtrar muy estricto)
+    if (productos.length === 0) {
+        contenedor.innerHTML = `<div class="col-span-full py-20 text-center text-slate-400 italic">No se encontraron productos.</div>`;
+        return;
     }
-    filterProducts();
+
+    contenedor.innerHTML = productos.map(p => `
+        <div class="group cursor-pointer" onclick="window.cd.abrirDetalleProducto(${p.id})">
+            <div class="bg-white dark:bg-darkCard aspect-square mb-4 flex items-center justify-center p-6 border border-slate-100 dark:border-darkBorder group-hover:border-slate-300 dark:group-hover:border-slate-700 transition-colors">
+                <img src="${p.imagen}" alt="${p.titulo}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <span class="text-[10px] uppercase tracking-widest text-slate-400 block mb-2">${p.categoria}</span>
+            <h4 class="font-medium text-sm truncate mb-1 text-slate-800 dark:text-slate-200">${p.titulo}</h4>
+            <p class="font-light text-slate-500 dark:text-slate-400">$${p.precio.toFixed(2)}</p>
+        </div>
+    `).join('');
 }
 
-export function filterProducts() {
-    const query = document.getElementById('search-input').value.toLowerCase();
-    const category = document.getElementById('category-filter').value;
-    const maxPrice = parseFloat(document.getElementById('price-filter').value) || Infinity;
-    const products = getLocalProducts();
+/**
+ * Carga las opciones del select de categorías basándose en los productos existentes.
+ */
+export function cargarCategoriasSelect() {
+    const select = document.getElementById('filtro-categoria');
+    if (!select) return;
+    const categorias = [...new Set(obtenerProductosLocales().map(p => p.categoria))];
+    select.innerHTML = '<option value="">Todas las Categorías</option>' + 
+        categorias.map(c => `<option value="${c}">${c}</option>`).join('');
+}
 
-    const filtered = products.filter(p => {
-        return p.title.toLowerCase().includes(query) && 
-               (category === 'all' || p.category === category) && 
-               (p.price <= maxPrice);
+/**
+ * Aplica filtros de texto (búsqueda), categoría y precio sobre el catálogo.
+ */
+export function filtrarProductos() {
+    const texto = document.getElementById('input-busqueda').value.toLowerCase();
+    const categoria = document.getElementById('filtro-categoria').value;
+    const precioMax = parseFloat(document.getElementById('filtro-precio').value) || Infinity;
+
+    productosFiltrados = obtenerProductosLocales().filter(p => {
+        const coincideTexto = p.titulo.toLowerCase().includes(texto);
+        const coincideCategoria = categoria === "" || p.categoria === categoria;
+        const coincidePrecio = p.precio <= precioMax;
+        return coincideTexto && coincideCategoria && coincidePrecio;
     });
 
-    const grid = document.getElementById('shop-products-grid');
-    if (!grid) return;
-
-    grid.innerHTML = filtered.map(p => `
-        <div class="bg-white dark:bg-darkCard rounded-none border border-slate-200 dark:border-darkBorder flex flex-col justify-between hover:border-slate-300 dark:hover:border-primary transition-colors p-5">
-            <div class="flex items-center justify-center h-48 mb-4">
-                <img src="${p.image}" onclick="window.cd.navigateTo('product-detail', ${p.id})" class="max-h-full max-w-full object-contain cursor-pointer drop-shadow-sm hover:scale-105 transition-transform duration-300">
-            </div>
-            <div>
-                <p class="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1">${p.category}</p>
-                <h4 class="font-medium text-sm truncate cursor-pointer text-slate-900 dark:text-slate-100" onclick="window.cd.navigateTo('product-detail', ${p.id})">${p.title}</h4>
-                <p class="text-lg font-semibold text-primary mt-2">$${p.price.toFixed(2)}</p>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mt-4">
-                <button onclick="window.cd.addToCart(${p.id})" class="bg-slate-900 hover:bg-slate-800 dark:bg-primary dark:hover:bg-primaryHover text-white font-medium text-[10px] py-2 uppercase tracking-wider cursor-pointer transition-colors">Comprar</button>
-                <button onclick="window.cd.navigateTo('product-detail', ${p.id})" class="bg-transparent border border-slate-900 dark:border-primary text-slate-900 dark:text-primary hover:bg-slate-50 dark:hover:bg-primary/10 font-medium text-[10px] py-2 uppercase tracking-wider cursor-pointer transition-colors">Detalles</button>
-            </div>
-        </div>
-    `).join('');
+    renderizarProductosTienda(productosFiltrados);
 }
 
-export function renderProductDetail(id) {
-    activeProductId = id;
-    const p = getLocalProducts().find(prod => prod.id === id);
-    if (!p) return;
+/**
+ * Inicializa todos los eventos relacionados al catálogo (filtrado en tiempo real y formulario de reseñas).
+ */
+export function inicializarEventosCatalogo() {
+    // Escucha cambios en los filtros para refrescar el catálogo instantáneamente
+    ['input-busqueda', 'filtro-categoria', 'filtro-precio'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.addEventListener('input', filtrarProductos);
+    });
 
-    document.getElementById('detail-img').src = p.image;
-    document.getElementById('detail-category').textContent = p.category;
-    document.getElementById('detail-title').textContent = p.title;
-    document.getElementById('detail-price').textContent = `$${p.price.toFixed(2)}`;
-    document.getElementById('detail-add-btn').onclick = () => addToCart(p.id);
+    cargarCategoriasSelect();
+    renderizarProductosTienda();
 
-    const totalStars = p.reviews.reduce((acc, r) => acc + parseInt(r.stars), 0);
-    const avg = p.reviews.length ? (totalStars / p.reviews.length).toFixed(1) : "0.0";
-    document.getElementById('detail-stars-avg').innerHTML = `<span class="text-primary">★</span> ${avg} <span class="text-slate-400 font-normal ml-1">(${p.reviews.length} valoraciones)</span>`;
+    // Evento para guardar una nueva reseña en un producto
+    document.getElementById('form-resena').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const sesion = obtenerSesionActiva();
+        if (!sesion) {
+            alert('Debes iniciar sesión para dejar una reseña.');
+            return;
+        }
 
-    const list = document.getElementById('reviews-list');
-    if (p.reviews.length === 0) {
-        list.innerHTML = `<p class="text-slate-400 text-sm italic">Aún no hay opiniones de este artículo.</p>`;
+        const id = parseInt(this.dataset.productoId);
+        const estrellas = parseInt(document.getElementById('resena-estrellas').value);
+        const comentario = document.getElementById('resena-comentario').value;
+
+        let productos = obtenerProductosLocales();
+        const indice = productos.findIndex(p => p.id === id);
+        
+        if (indice !== -1) {
+            // Aseguramos que exista el arreglo de reseñas y añadimos la nueva
+            if(!productos[indice].resenas) productos[indice].resenas = [];
+            productos[indice].resenas.push({
+                usuario: sesion.nombre,
+                estrellas,
+                comentario,
+                fecha: new Date().toLocaleDateString()
+            });
+            guardarProductosLocales(productos);
+            
+            // Limpia el formulario y vuelve a renderizar el detalle del producto para ver la reseña
+            this.reset();
+            abrirDetalleProducto(id);
+        }
+    });
+}
+
+/**
+ * Genera el HTML de las estrellas amarillas para la calificación visual.
+ */
+function renderizarEstrellasVisuales(estrellas) {
+    let html = '';
+    for(let i = 1; i <= 5; i++) {
+        html += `<span class="text-lg ${i <= estrellas ? 'text-yellow-400' : 'text-slate-200 dark:text-slate-800'}">★</span>`;
+    }
+    return html;
+}
+
+/**
+ * Abre la vista completa de detalles de un producto y carga sus reseñas.
+ * @param {number} id - El ID del producto a cargar.
+ */
+export function abrirDetalleProducto(id) {
+    const producto = obtenerProductosLocales().find(p => p.id === id);
+    if (!producto) return;
+
+    // Pintar los detalles básicos
+    document.getElementById('detalle-img').src = producto.imagen;
+    document.getElementById('detalle-categoria').textContent = producto.categoria;
+    document.getElementById('detalle-titulo').textContent = producto.titulo;
+    document.getElementById('detalle-precio').textContent = `$${producto.precio.toFixed(2)}`;
+    
+    // Configura el botón de agregar al carrito para llamar a la función con el id exacto
+    document.getElementById('btn-detalle-agregar').onclick = () => window.cd.agregarAlCarrito(producto.id);
+    document.getElementById('form-resena').dataset.productoId = producto.id;
+
+    // Pinta las reseñas existentes
+    const resenasHtml = document.getElementById('lista-resenas');
+    const promedioContainer = document.getElementById('promedio-estrellas-detalle');
+
+    if (!producto.resenas || producto.resenas.length === 0) {
+        resenasHtml.innerHTML = '<p class="text-sm text-slate-500 italic">No hay reseñas para este producto aún. ¡Sé el primero!</p>';
+        promedioContainer.innerHTML = '';
     } else {
-        list.innerHTML = p.reviews.map(r => `
-            <div class="py-3 border-b border-slate-100 dark:border-darkBorder last:border-0">
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">${r.user}</span>
-                    <span class="text-primary text-sm">${"★".repeat(r.stars)}</span>
+        // Calcula y muestra el promedio
+        const promedio = Math.round(producto.resenas.reduce((acc, r) => acc + r.estrellas, 0) / producto.resenas.length);
+        promedioContainer.innerHTML = renderizarEstrellasVisuales(promedio) + `<span class="ml-2 text-xs text-slate-400">(${producto.resenas.length} reseñas)</span>`;
+        
+        // Dibuja cada comentario
+        resenasHtml.innerHTML = producto.resenas.map(r => `
+            <div class="pb-6 border-b border-slate-100 dark:border-darkBorder last:border-0 last:pb-0">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="font-medium text-sm text-slate-800 dark:text-slate-200">${r.usuario}</span>
+                    <span class="text-xs text-slate-400">${r.fecha}</span>
                 </div>
-                <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">${r.comment}</p>
+                <div class="mb-2">${renderizarEstrellasVisuales(r.estrellas)}</div>
+                <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-light">${r.comentario}</p>
             </div>
         `).join('');
     }
-}
 
-export function initCatalogEvents() {
-    document.getElementById('review-form').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const session = getActiveSession();
-        const stars = parseInt(document.getElementById('review-stars').value);
-        const comment = document.getElementById('review-comment').value;
-
-        let products = getLocalProducts();
-        const index = products.findIndex(p => p.id === activeProductId);
-
-        if (index !== -1) {
-            const newUser = session ? session.name : "Invitado";
-            products[index].reviews.push({ stars, user: newUser, comment });
-            saveLocalProducts(products);
-            document.getElementById('review-comment').value = '';
-            renderProductDetail(activeProductId);
-        }
-    });
-
-    // Enlazar inputs de búsqueda al DOM globalmente no es necesario aquí si lo hacemos en window.cd, pero agreguemos listeners locales
-    const searchInput = document.getElementById('search-input');
-    const categoryFilter = document.getElementById('category-filter');
-    const priceFilter = document.getElementById('price-filter');
-    
-    if(searchInput) searchInput.addEventListener('input', filterProducts);
-    if(categoryFilter) categoryFilter.addEventListener('change', filterProducts);
-    if(priceFilter) priceFilter.addEventListener('input', filterProducts);
+    navegarA('detalle-producto');
 }
