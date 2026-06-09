@@ -1,0 +1,16 @@
+{
+  "short_name": "MegaStore",
+  "name": "MegaStore Virtual E-Commerce",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2331/2331966.png",
+      "type": "image/png",
+      "sizes": "512xl512"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#2563EB",
+  "theme_color": "#2563EB",
+  "display": "standalone",
+  "orientation": "portrait"
+}

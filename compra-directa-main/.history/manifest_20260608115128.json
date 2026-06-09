@@ -1,0 +1,17 @@
+{
+  "short_name": "CompraDirecta",
+  "name": "Compra Directa Premium PWA",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2331/2331970.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#020617",
+  "theme-color": "#020617",
+  "display": "standalone",
+  "orientation": "portrait"
+}

@@ -1,0 +1,17 @@
+{
+  "short_name": "compra-directa",
+  "name": "compra-directa",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2331/2331970.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#1e3a8a",
+  "theme-color": "#1e3a8a",
+  "display": "standalone",
+  "orientation": "portrait"
+}

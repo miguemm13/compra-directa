@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compra Directa - PWA con Sincronización Offline</title>
+    <!-- Tailwind CSS (Única librería de estilos permitida) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link class="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e3a8a">
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col antialiased transition-colors duration-300">
+
+    <!-- NAVBAR -->
+    <header class="bg-blue-900 text-white dark:bg-slate-950 sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-2xl font-black tracking-wider cursor-pointer" onclick="navigateTo('landing')">
+                Compra <span class="text-amber-400">Directa</span>
+            </h1>
+            
+            <nav class="hidden md:flex items-center gap-6">
+                <button onclick="navigateTo('landing')" class="hover:text-amber-400 font-medium transition cursor-pointer">Inicio</button>
+                <button onclick="navigateTo('shop')" class="hover:text-amber-400 font-medium transition cursor-pointer">Catálogo</button>
+                <button onclick="navigateTo('admin')" id="nav-admin-link" class="hidden text-amber-300 hover:text-amber-400 font-bold transition cursor-pointer">🛠️ Panel Admin</button>
+            </nav>
+
+            <div class="flex items-center gap-4">
+               
+
+                <span id="network-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-green-500 text-white">Online</span>
+                
+                <button id="cart-btn" class="relative bg-amber-500 hover:bg-amber-600 text-blue-950 font-bold px-3 py-2 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                    🛒 <span id="cart-count" class="bg-red-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+                </button>
+
+                <div id="user-menu" class="relative">
+                    <button onclick="handleUserMenuClick()" id="user-btn" class="bg-blue-800 dark:bg-slate-800 hover:bg-blue-700 dark:hover:bg-slate-700 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer border border-blue-700 dark:border-slate-700">
+                        Iniciar Sesión
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- BANNER DE ALERTA NETWORK -->
+    <div id="offline-alert" class="bg-red-600 text-white text-center py-2 text-sm font-medium hidden">
+        ⚠️ Modo sin conexión. Las compras se guardarán localmente y se sincronizarán al recuperar la red.
+    </div>
+
+    <!-- CONTENEDOR SPA -->
+    <div class="flex-grow">
+
+        <!-- VISTA 1: LANDING PAGE -->
+        <section id="view-landing" class="spa-view block">
+            <div class="bg-gradient-to-r from-blue-950 to-blue-800 dark:from-slate-950 dark:to-slate-900 text-white py-20 px-4 text-center relative overflow-hidden">
+                <div class="absolute inset-0 opacity-15 bg-[url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200')] bg-cover bg-center"></div>
+                <div class="relative z-10 max-w-3xl mx-auto">
+                    <h2 class="text-4xl md:text-6xl font-extrabold mb-4 tracking-tight">Compra Directa</h2>
+                    <p class="text-lg md:text-xl text-slate-300 mb-8 font-light">Módulos avanzados de analítica, pasarela offline y personalización total de entornos.</p>
+                    <button onclick="navigateTo('shop')" class="bg-amber-500 hover:bg-amber-600 text-blue-950 font-extrabold text-lg px-8 py-4 rounded-xl shadow-lg transition cursor-pointer">
+                        Ver Catálogo e Ir de Compras
+                    </button>
+                </div>
+            </div>
+
+            <!-- Beneficios -->
+            <div class="container mx-auto px-4 py-12">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 text-center">
+                        <div class="text-3xl mb-2">🔄</div>
+                        <h4 class="font-bold mb-1">Pasarela Offline</h4>
+                        <p class="text-slate-500 dark:text-slate-400 text-xs">Compra sin internet; procesamos al recuperar señal.</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 text-center">
+                        <h4 class="font-bold mb-1">Modo Noche</h4>
+                        <p class="text-slate-500 dark:text-slate-400 text-xs">Protección visual adaptativa guardada localmente.</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 text-center">
+                        <div class="text-3xl mb-2">📊</div>
+                        <h4 class="font-bold mb-1">Métricas Admin</h4>
+                        <p class="text-slate-500 dark:text-slate-400 text-xs">Control de ingresos e historial de envíos en vivo.</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 text-center">
+                        <div class="text-3xl mb-2">⭐</div>
+                        <h4 class="font-bold mb-1">Feedback Real</h4>
+                        <p class="text-slate-500 dark:text-slate-400 text-xs">Calificaciones con estrellas y reseñas por artículo.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Destacados -->
+            <div class="bg-slate-100 dark:bg-slate-950 py-12">
+                <div class="container mx-auto px-4">
+                    <h3 class="text-2xl font-bold mb-6 border-l-4 border-amber-500 pl-3">Los más recomendados</h3>
+                    <div id="featured-products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 2: CATÁLOGO DINÁMICO (FILTROS Y BUSCADOR) -->
+        <section id="view-shop" class="spa-view hidden container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row gap-6 mb-8 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border dark:border-slate-700">
+                <!-- Buscador -->
+                <div class="flex-grow">
+                    <label class="text-xs font-bold text-slate-500 uppercase">Buscar Producto</label>
+                    <input type="text" id="search-input" oninput="filterProducts()" placeholder="Escribe el nombre del artículo..." class="w-full mt-1 border dark:border-slate-600 rounded-lg p-2 bg-transparent outline-none focus:border-blue-500">
+                </div>
+                <!-- Filtro Categoría -->
+                <div class="w-full md:w-48">
+                    <label class="text-xs font-bold text-slate-500 uppercase">Categoría</label>
+                    <select id="category-filter" onchange="filterProducts()" class="w-full mt-1 border dark:border-slate-600 rounded-lg p-2 bg-white dark:bg-slate-800 outline-none focus:border-blue-500">
+                        <option value="all">Todas</option>
+                    </select>
+                </div>
+                <!-- Filtro Precio -->
+                <div class="w-full md:w-48">
+                    <label class="text-xs font-bold text-slate-500 uppercase">Precio Máximo</label>
+                    <input type="number" id="price-filter" oninput="filterProducts()" placeholder="Ej: 500" class="w-full mt-1 border dark:border-slate-600 rounded-lg p-2 bg-transparent outline-none focus:border-blue-500">
+                </div>
+            </div>
+
+            <div id="shop-products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- VISTA DETALLE DEL PRODUCTO + FEEDBACK -->
+        <section id="view-product-detail" class="spa-view hidden container mx-auto px-4 py-8 max-w-4xl">
+            <button onclick="navigateTo('shop')" class="text-sm font-bold text-blue-600 mb-4 inline-block hover:underline cursor-pointer">← Volver al Catálogo</button>
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-md border dark:border-slate-700 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <img id="detail-img" src="" class="w-full h-72 object-contain bg-white rounded-lg p-4">
+                <div class="flex flex-col justify-between">
+                    <div>
+                        <span id="detail-category" class="text-xs font-bold uppercase text-blue-600 bg-blue-50 px-2 py-1 rounded">Categoría</span>
+                        <h2 id="detail-title" class="text-2xl font-bold mt-2">Título</h2>
+                        <div id="detail-stars" class="text-amber-500 my-2"></div>
+                        <p id="detail-price" class="text-3xl font-black text-slate-950 dark:text-white mt-4">$0.00</p>
+                    </div>
+                    <button id="detail-add-btn" class="w-full bg-blue-900 text-white font-bold py-3 rounded-xl mt-6 cursor-pointer">Añadir al Carrito</button>
+                </div>
+            </div>
+
+            <!-- Módulo de Reseñas -->
+            <div class="mt-8 bg-white dark:bg-slate-800 p-6 rounded-xl shadow-md border dark:border-slate-700">
+                <h3 class="text-lg font-bold border-b pb-2 mb-4">Opiniones y Calificaciones</h3>
+                <div id="reviews-container" class="space-y-4 mb-6"></div>
+
+                <!-- Formulario dejar reseña -->
+                <form id="review-form" class="bg-slate-50 dark:bg-slate-900 p-4 rounded-lg space-y-3">
+                    <h4 class="text-sm font-bold">Deja tu valoración</h4>
+                    <div class="flex gap-2 items-center">
+                        <label class="text-xs text-slate-500 font-bold">Estrellas:</label>
+                        <select id="review-stars" class="border rounded p-1 dark:bg-slate-800">
+                            <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                            <option value="4">⭐⭐⭐⭐ (4)</option>
+                            <option value="3">⭐⭐⭐ (3)</option>
+                            <option value="2">⭐⭐ (2)</option>
+                            <option value="1">⭐ (1)</option>
+                        </select>
+                    </div>
+                    <textarea id="review-comment" required placeholder="Escribe tu opinión sobre el producto..." rows="2" class="w-full p-2 border rounded-lg bg-transparent text-sm outline-none"></textarea>
+                    <button type="submit" class="bg-blue-900 text-white font-bold text-xs px-4 py-2 rounded-lg cursor-pointer">Publicar Reseña</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- VISTA 3: AUTENTICACIÓN -->
+        <section id="view-auth" class="spa-view hidden container mx-auto px-4 py-12 max-w-md">
+            <div id="card-login" class="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-md border dark:border-slate-700">
+                <h3 class="text-2xl font-bold text-center mb-6">Iniciar Sesión</h3>
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Correo Electrónico</label>
+                        <input type="email" id="login-email" required class="w-full mt-1 border dark:border-slate-600 rounded-lg p-2.5 bg-transparent outline-none">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Contraseña</label>
+                        <input type="password" id="login-password" required class="w-full mt-1 border dark:border-slate-600 rounded-lg p-2.5 bg-transparent outline-none">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-lg cursor-pointer">Ingresar</button>
+                </form>
+                <div class="mt-4 flex flex-col gap-2 text-center text-xs font-medium">
+                    <button onclick="toggleAuthCard('register')" class="text-blue-600 hover:underline cursor-pointer">¿No tienes cuenta? Regístrate</button>
+                    <button onclick="toggleAuthCard('recover')" class="text-slate-500 hover:underline cursor-pointer">Olvidé mi contraseña</button>
+                </div>
+            </div>
+
+            <div id="card-register" class="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-md border dark:border-slate-700 hidden">
+                <h3 class="text-2xl font-bold text-center mb-6">Crear Cuenta</h3>
+                <form id="register-form" class="space-y-4">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Nombre Completo</label>
+                        <input type="text" id="reg-name" required class="w-full mt-1 border dark:border-slate-600 rounded-lg p-2.5 bg-transparent">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Correo Electrónico</label>
+                        <input type="email" id="reg-email" required class="w-full mt-1 border dark:border-slate-600 rounded-lg p-2.5 bg-transparent">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Contraseña</label>
+                        <input type="password" id="reg-password" required class="w-full mt-1 border dark:border-slate-600 rounded-lg p-2.5 bg-transparent">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Rol</label>
+                        <select id="reg-role" class="w-full mt-1 border dark:border-slate-600 rounded-lg p-2.5 bg-white dark:bg-slate-800">
+                            <option value="client">Cliente</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-amber-500 text-blue-950 font-bold py-2.5 rounded-lg cursor-pointer">Registrar</button>
+                </form>
+                <button onclick="toggleAuthCard('login')" class="w-full text-center text-xs text-blue-600 mt-4 hover:underline cursor-pointer">Volver al Login</button>
+            </div>
+
+            <div id="card-recover" class="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-md border dark:border-slate-700 hidden">
+                <h3 class="text-2xl font-bold text-center mb-4">Recuperar Acceso</h3>
+                <form id="recover-form" class="space-y-4">
+                    <input type="email" id="recover-email" required placeholder="Tu correo electrónico" class="w-full border dark:border-slate-600 rounded-lg p-2.5 bg-transparent">
+                    <button type="submit" class="w-full bg-slate-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Restablecer a: 123456</button>
+                </form>
+                <button onclick="toggleAuthCard('login')" class="w-full text-center text-xs text-slate-500 mt-4 hover:underline cursor-pointer">Cancelar</button>
+            </div>
+        </section>
+
+        <!-- VISTA 4: PERFIL -->
+        <section id="view-profile" class="spa-view hidden container mx-auto px-4 py-12 max-w-md">
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-md border dark:border-slate-700">
+                <h3 class="text-xl font-bold border-b pb-4 mb-4">Tu Perfil de Usuario</h3>
+                <form id="profile-form" class="space-y-4">
+                    <input type="text" id="prof-name" placeholder="Nombre" required class="w-full border p-2 rounded bg-transparent">
+                    <input type="url" id="prof-avatar" placeholder="URL Avatar" required class="w-full border p-2 rounded bg-transparent">
+                    <textarea id="prof-address" placeholder="Dirección de envío" required class="w-full border p-2 rounded bg-transparent"></textarea>
+                    <button type="submit" class="w-full bg-blue-900 text-white font-bold py-2 rounded cursor-pointer">Actualizar</button>
+                    <button type="button" onclick="logout()" class="w-full bg-red-500 text-white font-bold py-2 rounded cursor-pointer">Cerrar Sesión</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- VISTA 5: PANEL DE ADMINISTRACIÓN GLOBAL -->
+        <section id="view-admin" class="spa-view hidden container mx-auto px-4 py-8">
+            <!-- Pestañas Internas del Administrador -->
+            <div class="flex gap-4 border-b pb-2 mb-6">
+                <button onclick="switchAdminTab('dashboard')" id="tab-btn-dashboard" class="font-bold border-b-2 border-blue-900 text-blue-900 dark:text-amber-400 dark:border-amber-400 pb-1 cursor-pointer">📊 Indicadores Visuales</button>
+                <button onclick="switchAdminTab('crud')" id="tab-btn-crud" class="font-bold text-slate-400 pb-1 cursor-pointer">📦 Control Inventario (CRUD)</button>
+                <button onclick="switchAdminTab('sales')" id="tab-btn-sales" class="font-bold text-slate-400 pb-1 cursor-pointer">📋 Historial de Ventas</button>
+            </div>
+
+            <!-- SUB-TAB 1: INDICADORES VISUALES -->
+            <div id="admin-tab-dashboard" class="admin-tab block space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow border dark:border-slate-700 text-center">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase">Total Ingresos</h4>
+                        <p id="metric-earnings" class="text-3xl font-black text-green-600 mt-2">$0.00</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow border dark:border-slate-700 text-center">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase">Usuarios Registrados</h4>
+                        <p id="metric-users-reg" class="text-3xl font-black text-blue-600 mt-2">0</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow border dark:border-slate-700 text-center">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase">Sesiones Activas</h4>
+                        <p id="metric-users-act" class="text-3xl font-black text-purple-600 mt-2">0</p>
+                    </div>
+                </div>
+                <!-- Gráfico de Productos Top 3 -->
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow border dark:border-slate-700">
+                    <h4 class="font-bold text-sm mb-4 text-slate-500 uppercase">🏆 Top 3 Productos Más Vendidos</h4>
+                    <div id="top-products-chart" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 2: CRUD INVENTARIO -->
+            <div id="admin-tab-crud" class="admin-tab hidden flex flex-col lg:flex-row gap-6">
+                <div class="bg-white dark:bg-slate-800 p-5 rounded-xl border dark:border-slate-700 w-full lg:w-1/3 h-fit">
+                    <h3 id="crud-form-title" class="font-bold mb-4 pb-2 border-b">Añadir Artículo</h3>
+                    <form id="admin-product-form" class="space-y-3">
+                        <input type="hidden" id="crud-id">
+                        <input type="text" id="crud-title" placeholder="Título" required class="w-full border p-2 text-sm rounded bg-transparent">
+                        <input type="number" step="0.01" id="crud-price" placeholder="Precio ($)" required class="w-full border p-2 text-sm rounded bg-transparent">
+                        <input type="text" id="crud-category" placeholder="Categoría" required class="w-full border p-2 text-sm rounded bg-transparent">
+                        <input type="url" id="crud-image" placeholder="URL Imagen" required class="w-full border p-2 text-sm rounded bg-transparent">
+                        <div class="flex gap-2">
+                            <button type="submit" class="flex-grow bg-blue-900 text-white font-bold py-2 rounded text-sm cursor-pointer">Guardar</button>
+                            <button type="button" id="crud-cancel-btn" onclick="resetCrudForm()" class="hidden bg-slate-200 text-slate-700 px-3 py-2 rounded text-sm cursor-pointer">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-5 rounded-xl border dark:border-slate-700 flex-grow overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-900 border-b font-bold uppercase text-slate-500">
+                                <th class="p-2">Imagen</th>
+                                <th class="p-2">Título</th>
+                                <th class="p-2">Precio</th>
+                                <th class="p-2 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 3: CONTROL DE VENTAS -->
+            <div id="admin-tab-sales" class="admin-tab hidden bg-white dark:bg-slate-800 p-5 rounded-xl border dark:border-slate-700 overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 dark:bg-slate-900 border-b font-bold uppercase text-slate-500">
+                            <th class="p-3">ID Orden</th>
+                            <th class="p-3">Cliente</th>
+                            <th class="p-3">Productos</th>
+                            <th class="p-3">Total Pagado</th>
+                            <th class="p-3">Estado de Envío</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-table-body" class="divide-y"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- PASARELA DE PAGO SIMULADA (CHECKOUT) -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden">
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-xl max-w-sm w-full border dark:border-slate-700 shadow-2xl mx-4">
+            <h3 class="text-xl font-bold mb-4 border-b pb-2">💳 Pasarela Seguro Compra Directa</h3>
+            <form id="checkout-form" class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 block uppercase">Número de Tarjeta</label>
+                    <input type="text" id="card-number" pattern="\d{16}" maxlength="16" required placeholder="1234567812345678" class="w-full border p-2.5 rounded-lg text-sm bg-transparent outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 block uppercase">Expiración (MM/AA)</label>
+                        <input type="text" id="card-expiry" placeholder="12/28" required class="w-full border p-2.5 rounded-lg text-sm bg-transparent">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 block uppercase">CVC</label>
+                        <input type="password" id="card-cvc" pattern="\d{3}" maxlength="3" placeholder="123" required class="w-full border p-2.5 rounded-lg text-sm bg-transparent">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl cursor-pointer transition">Confirmar Transacción</button>
+                <button type="button" onclick="toggleCheckoutModal(false)" class="w-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 py-2 rounded-xl text-xs cursor-pointer">Cancelar Pago</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CARRITO -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/60 z-50 flex justify-end hidden">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-md h-full p-6 flex flex-col shadow-2xl">
+            <div class="flex justify-between items-center border-b pb-4 mb-4">
+                <h3 class="text-xl font-bold">Tu Carrito</h3>
+                <button onclick="toggleCartModal(false)" class="text-slate-400 text-2xl font-bold cursor-pointer">&times;</button>
+            </div>
+            <div id="cart-items" class="flex-grow overflow-y-auto space-y-3"></div>
+            <div class="border-t pt-4 mt-4 space-y-3">
+                <div class="flex justify-between text-sm text-slate-500">Subtotal: <span id="cart-subtotal">$0.00</span></div>
+                <div class="flex justify-between text-lg font-bold">Total: <span id="cart-total">$0.00</span></div>
+                <button onclick="openCheckout()" class="w-full bg-blue-900 text-white py-3 rounded-xl font-bold cursor-pointer">Proceder al Pago</button>
+                <button onclick="clearCart()" class="w-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 py-2 rounded-xl text-xs cursor-pointer">Vaciar Carrito</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA-->
+    <footer class="bg-slate-900 text-slate-400 text-center py-6 text-xs border-t border-slate-800 dark:bg-slate-950">
+        <p>&copy; 2026 Compra Directa - Programación Orientada a la Web. Proyecto Final Semestre 2-2025.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
